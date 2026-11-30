@@ -1,4 +1,4 @@
-"""What One Piece Character Are You? - a Drafter personality quiz.
+"""Which One Piece Character Are You? - a Drafter personality quiz.
 
 All changing app data lives in the State dataclass. Character choices are
 matched against each Character instance's traits to calculate the result.
@@ -40,6 +40,247 @@ set_site_information(
 )
 hide_debug_information()
 set_website_framed(False)
+add_website_file("assets/going_merry.png")
+add_website_css("""
+:host {
+    min-height: 100vh;
+    background-color: #0077B6;
+}
+
+#drafter-body-- {
+    background-color: #0077B6;
+}
+
+.app-page-content {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: 12rem;
+    box-sizing: border-box;
+    min-height: 100vh;
+    background-color: #0077B6;
+    color: #FFFFFF;
+}
+
+.app-page-content::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: #0077B6;
+    pointer-events: none;
+}
+
+.app-page-navigation {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    max-height: 30vh;
+    overflow-y: auto;
+    padding: 0.8rem 1rem;
+    background-color: #8B4513;
+    color: #FFFFFF;
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.app-page-navigation button {
+    min-width: 10rem;
+    margin: 0;
+}
+
+.app-page-navigation button,
+.app-character-card button {
+    background-color: #FFD700;
+    color: #111111;
+    border-color: #D4A900;
+}
+
+.app-page-navigation button:hover,
+.app-character-card button:hover {
+    background-color: #FFE45C;
+}
+
+.app-page-navigation-ends {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.app-page-navigation-ends button:first-child {
+    justify-self: start;
+}
+
+.app-page-navigation-ends button:last-child {
+    justify-self: end;
+}
+
+.app-page-navigation-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.app-page-navigation-trio button:first-child {
+    justify-self: start;
+}
+
+.app-page-navigation-trio button:nth-child(2) {
+    justify-self: center;
+}
+
+.app-page-navigation-trio button:last-child {
+    justify-self: end;
+}
+
+@media (max-width: 640px) {
+    .app-page-navigation-ends,
+    .app-page-navigation-trio {
+        display: flex;
+        justify-content: center;
+    }
+}
+
+.app-home {
+    text-align: center;
+}
+
+.app-home h1 {
+    text-align: center;
+}
+
+.app-name-entry {
+    margin: 2rem auto 0;
+    text-align: center;
+}
+
+.app-name-entry input {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 24rem);
+    margin: 0.75rem auto 0;
+}
+
+.app-quiz-intro {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.app-quiz-intro h1 {
+    text-align: center;
+}
+
+.app-quiz-feedback {
+    text-align: center;
+}
+
+.app-quiz-question {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1rem;
+    border-bottom: 1px solid #000000;
+    text-align: center;
+}
+
+.app-quiz-question select {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 40rem);
+    margin: 1rem auto 0.5rem;
+}
+
+.app-results {
+    text-align: center;
+}
+
+.app-results img {
+    display: block;
+    width: min(100%, 420px);
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto 1rem;
+}
+
+.app-character-details {
+    text-align: center;
+}
+
+.app-character-details img {
+    display: block;
+    width: min(100%, 420px);
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto 1rem;
+}
+
+.app-instructions {
+    text-align: center;
+}
+
+.app-instructions img {
+    display: block;
+    width: min(100%, 520px);
+    height: auto;
+    object-fit: contain;
+    margin: 1.25rem auto 1.5rem;
+}
+
+.app-directory-intro {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.app-character-card {
+    text-align: center;
+    padding: 1.25rem 0 1.75rem;
+    border-bottom: 1px solid #000000;
+    margin-bottom: 1rem;
+}
+
+.app-character-card img {
+    display: block;
+    margin: 0 auto 1rem;
+}
+
+.app-character-card button {
+    display: block;
+    min-width: 14rem;
+    margin: 1rem auto 0;
+}
+""")
+
+
+def page_with_navigation(
+    state: State,
+    content: list,
+    js: str = "",
+    navigation_layout: str = "default",
+) -> Page:
+    """Put route actions in a fixed footer shared by every page."""
+    page_content = []
+    navigation_buttons = []
+    for component in content:
+        if isinstance(component, Button):
+            navigation_buttons.append(component)
+        else:
+            page_content.append(component)
+
+    navigation_class = "app-page-navigation"
+    if navigation_layout != "default":
+        navigation_class += " app-page-navigation-" + navigation_layout
+
+    page_content_with_navigation = [
+        Div(*page_content, classes="app-page-content"),
+        Div(*navigation_buttons, classes=navigation_class),
+    ]
+    if js:
+        return Page(state, page_content_with_navigation, js=js)
+    return Page(state, page_content_with_navigation)
 
 
 @route
@@ -53,18 +294,35 @@ def home(state: State) -> Page:
         Page (home page)
     """
     state.current_page = "home"
-    content = [
-        Header("What One Piece Character Are You?"),
-        "Set sail on a five-question personality quiz and find out which "
-        "Straw Hat shares your style.",
-        "Enter your name:",
-        TextBox("name", state.user_name),
-        Button("Start the quiz", "start_quiz"),
-        Button("Browse the crew", "character_directory"),
+    home_content = [
+        Header("Which One Piece Character Are You?"),
+        Paragraph(
+            "Set sail on a five-question personality quiz and find out "
+            "which Straw Hat shares your style."
+        ),
     ]
     if state.feedback:
-        content.insert(1, state.feedback)
-    return Page(state, content)
+        home_content.append(Paragraph(state.feedback))
+
+    home_content.append(
+        Div(
+            Paragraph("Enter your name:"),
+            TextBox("name", state.user_name, maxlength=20),
+            classes="app-name-entry",
+        )
+    )
+    content = [Div(*home_content, classes="app-home")]
+    content.extend(
+        [
+            Button("Browse the crew", "character_directory"),
+            Button("Start the quiz", "start_quiz"),
+        ]
+    )
+    return page_with_navigation(
+        state,
+        content,
+        navigation_layout="ends",
+    )
 
 
 @route
@@ -91,11 +349,15 @@ def start_quiz(state: State, name: str) -> Page:
     Returns:
         Page (home page)
     """
-    if name.strip() == "":
+    clean_name = name.strip()
+    if clean_name == "":
         state.feedback = "Please enter your name before starting the quiz."
         return home(state)
+    if len(clean_name) > 20:
+        state.feedback = "Please keep your name to 20 characters or fewer."
+        return home(state)
 
-    state.user_name = name.strip()
+    state.user_name = clean_name
     state.feedback = ""
     return instructions(state)
 
@@ -110,21 +372,46 @@ def instructions(state: State) -> Page:
     Returns:
         Page (instructions page)
     """
+    if state.user_name.strip() == "":
+        state.feedback = "Please enter your name before starting the quiz."
+        return home(state)
+
     state.current_page = "instructions"
-    content = [
-        Header("Before you set sail"),
-        "You will answer five multiple-choice questions about how you "
-        "think, work with a crew, and handle a challenge.",
-        "Choose the answer that feels most like you. Each answer adds a "
-        "point to one character. Your highest-scoring match will appear "
-        "at the end.",
-        Button("Begin the five questions", "quiz"),
-        Button("Back to home", "home"),
-        Button("Browse the crew", "character_directory"),
+    instruction_content = [
+        Header("Before you set sail..."),
+        Image(
+            "assets/going_merry.png",
+            520,
+            alt="The Going Merry sailing ship",
+        ),
+        Paragraph(
+            "You will answer five multiple-choice questions about how you "
+            "think, work with a crew, and handle a challenge."
+        ),
+        Paragraph(
+            "Choose the answer that feels most like you. Each answer adds a "
+            "point to one character. Your highest-scoring match will appear "
+            "at the end."
+        ),
     ]
     if state.user_name:
-        content.insert(1, "Welcome aboard, " + state.user_name + "!")
-    return Page(state, content)
+        instruction_content.insert(
+            2, Paragraph("Welcome aboard, " + state.user_name + "!")
+        )
+
+    content = [Div(*instruction_content, classes="app-instructions")]
+    content.extend(
+        [
+            Button("Back to home", "home"),
+            Button("Browse the crew", "character_directory"),
+            Button("Begin the five questions", "quiz"),
+        ]
+    )
+    return page_with_navigation(
+        state,
+        content,
+        navigation_layout="trio",
+    )
 
 
 @route
@@ -199,31 +486,49 @@ def quiz(state: State) -> Page:
         ),
     ]
 
-    content = [
-        Header("Your five questions"),
-        "Choose one answer for every question, then submit your choices.",
+    quiz_content = [
+        Div(
+            Header("Your five questions"),
+            Paragraph(
+                "Choose one answer for every question, then submit your choices."
+            ),
+            classes="app-quiz-intro",
+        )
     ]
     if state.feedback:
-        content.append(state.feedback)
+        quiz_content.append(
+            Div(
+                Paragraph(state.feedback),
+                classes="app-quiz-feedback",
+            )
+        )
         state.feedback = ""
 
     for index, (question, options) in enumerate(questions):
-        content.append(question)
         if index < len(state.quiz_answers):
             selected_answer = state.quiz_answers[index]
         else:
             selected_answer = placeholder
-        content.append(
-            SelectBox("q" + str(index + 1), options, selected_answer)
+        quiz_content.append(
+            Div(
+                Paragraph(question),
+                SelectBox("q" + str(index + 1), options, selected_answer),
+                classes="app-quiz-question",
+            )
         )
 
+    content = [Div(*quiz_content, classes="app-quiz")]
     content.extend(
         [
-            Button("Submit my answers", "submit_quiz"),
             Button("Back to instructions", "instructions"),
+            Button("Submit my answers", "submit_quiz"),
         ]
     )
-    return Page(state, content)
+    return page_with_navigation(
+        state,
+        content,
+        navigation_layout="ends",
+    )
 
 
 @route
@@ -284,13 +589,15 @@ def results(state: State) -> Page:
     """
     state.current_page = "results"
     if state.result == "":
-        return Page(
+        return page_with_navigation(
             state,
             [
                 Header("No result yet"),
                 "Complete the quiz to see your character match.",
                 Button("Go to the quiz", "quiz"),
             ],
+            js="window.scrollTo(0, 0);",
+            navigation_layout="ends",
         )
 
     matched_character = None
@@ -299,38 +606,56 @@ def results(state: State) -> Page:
             matched_character = character
 
     if matched_character is None:
-        return Page(
+        return page_with_navigation(
             state,
             [
                 Header("Match not found"),
                 "Please take the quiz again.",
                 Button("Restart", "restart"),
             ],
+            js="window.scrollTo(0, 0);",
+            navigation_layout="ends",
         )
 
-    content = [
-        Header("Your Straw Hat match"),
-        "Great sailing, " + state.user_name + "! Your closest match is "
-        + matched_character.name + ".",
+    result_content = [
         Image(
             matched_character.image_url,
             260,
             alt="Portrait of " + matched_character.name,
         ),
+        Header("Your Straw Hat match"),
+        "Great sailing, " + state.user_name + "! Your closest match is "
+        + matched_character.name + ".",
         matched_character.description,
-        "Your matching traits:",
+        Paragraph("Your matching traits:"),
     ]
     for trait in matched_character.traits:
-        content.append("- " + trait)
+        result_content.append(Paragraph("- " + trait))
 
+    match_word = "matches" if matched_character.score == 1 else "match"
+    result_content.append(
+        Paragraph(
+            str(matched_character.score)
+            + " out of the 5 answers you chose "
+            + match_word
+            + " with "
+            + matched_character.name
+            + "."
+        )
+    )
+    content = [Div(*result_content, classes="app-results")]
     content.extend(
         [
-            "Quiz score: " + str(matched_character.score) + " out of 5",
-            Button("Take the quiz again", "restart"),
             Button("Browse all five characters", "character_directory"),
+            Button("Take the quiz again", "restart"),
         ]
     )
-    return Page(state, content)
+    return page_with_navigation(
+        state,
+        content,
+        js="window.scrollTo(0, 0);",
+        navigation_layout="ends",
+    )
 
 
 @route
@@ -345,25 +670,29 @@ def character_directory(state: State) -> Page:
     """
     state.current_page = "character_directory"
     content = [
-        Header("Meet the Straw Hat crew"),
-        "Choose a character to read more about their personality.",
+        Div(
+            Header("Meet the Straw Hat crew"),
+            Paragraph("Choose a character to read more about their personality."),
+            classes="app-directory-intro",
+        ),
     ]
 
     for character in state.characters:
-        content.append(Header(character.name))
         content.append(
-            Image(
-                character.image_url,
-                150,
-                alt="Portrait of " + character.name,
-            )
-        )
-        content.append(character.description)
-        content.append(
-            Button(
-                "Read about " + character.name,
-                "character_details",
-                [Argument("character_name", character.name)],
+            Div(
+                Image(
+                    character.image_url,
+                    150,
+                    alt="Portrait of " + character.name,
+                ),
+                Header(character.name),
+                character.description,
+                Button(
+                    "Read about " + character.name,
+                    "character_details",
+                    [Argument("character_name", character.name)],
+                ),
+                classes="app-character-card",
             )
         )
 
@@ -373,7 +702,11 @@ def character_directory(state: State) -> Page:
             Button("Start the quiz", "instructions"),
         ]
     )
-    return Page(state, content)
+    return page_with_navigation(
+        state,
+        content,
+        navigation_layout="ends",
+    )
 
 
 @route
@@ -395,36 +728,44 @@ def character_details(state: State, character_name: str) -> Page:
             selected_character = character
 
     if selected_character is None:
-        return Page(
+        return page_with_navigation(
             state,
             [
                 Header("Character not found"),
                 "Choose someone from the directory to see their details.",
                 Button("Open the character directory", "character_directory"),
             ],
+            js="window.scrollTo(0, 0);",
+            navigation_layout="ends",
         )
 
-    content = [
-        Header(selected_character.name),
+    details_content = [
         Image(
             selected_character.image_url,
             260,
             alt="Portrait of " + selected_character.name,
         ),
-        selected_character.description,
-        selected_character.background,
-        "Personality traits:",
+        Header(selected_character.name),
+        Paragraph(selected_character.description),
+        Paragraph(selected_character.background),
+        Paragraph("Personality traits:"),
     ]
     for trait in selected_character.traits:
-        content.append("- " + trait)
+        details_content.append(Paragraph("- " + trait))
 
+    content = [Div(*details_content, classes="app-character-details")]
     content.extend(
         [
             Button("Back to the directory", "character_directory"),
-            Button("Take the quiz", "instructions"),
+            Button("Start the quiz", "instructions"),
         ]
     )
-    return Page(state, content)
+    return page_with_navigation(
+        state,
+        content,
+        js="window.scrollTo(0, 0);",
+        navigation_layout="ends",
+    )
 
 
 @route
@@ -515,14 +856,14 @@ def make_test_state() -> State:
 def test_home_route() -> None:
     """Tests home route function"""
     page = home(make_test_state())
-    assert_has(page, Header("What One Piece Character Are You?"))
+    assert_has(page, Header("Which One Piece Character Are You?"))
     assert_has(page, Button("Start the quiz", "start_quiz"))
 
 
 def test_index_route() -> None:
     """Tests index route function"""
     page = index(make_test_state())
-    assert_has(page, Header("What One Piece Character Are You?"))
+    assert_has(page, Header("Which One Piece Character Are You?"))
     assert_equal(page.state.current_page, "home")
 
 
@@ -530,7 +871,7 @@ def test_start_quiz_route() -> None:
     """Tests start quiz route function"""
     valid_page = start_quiz(make_test_state(), "  Ada  ")
     assert_equal(valid_page.state.user_name, "Ada")
-    assert_has(valid_page, Header("Before you set sail"))
+    assert_has(valid_page, Header("Before you set sail..."))
 
     invalid_page = start_quiz(make_test_state(), "   ")
     assert_has(invalid_page, "Please enter your name")
@@ -538,7 +879,9 @@ def test_start_quiz_route() -> None:
 
 def test_instructions_route() -> None:
     """Tests instructions route function"""
-    page = instructions(make_test_state())
+    state = make_test_state()
+    state.user_name = "Ada"
+    page = instructions(state)
     assert_has(page, Button("Begin the five questions", "quiz"))
     assert_equal(page.state.current_page, "instructions")
 
@@ -757,6 +1100,7 @@ start_server(
         feedback="",
     )
 )
+
 
 
 
